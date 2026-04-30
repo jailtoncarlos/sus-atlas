@@ -31,7 +31,7 @@ Este arquivo serve para o Claude Code retomar o contexto do projeto sem reinspec
 
 Resumo do que está em vigor — referência completa em `docs/decisoes/adr-007-protocolos-forje.md`.
 
-- **A1 — Frontmatter YAML em todo `.md`** novo (campos: `title, type, tldr, audience, updated, tags`). Este arquivo já tem.
+- **A1 — Frontmatter YAML em todo `.md`** novo (campos comuns: `title, type, tldr, audience, updated, tags`). Este arquivo já tem. **Antes de criar novo `.md`**, consultar [`docs/decisoes/_classes-de-doc.md`](docs/decisoes/_classes-de-doc.md) para escolher a classe (`type:`) correta — nova classe entra via PR explícito.
 - **A2 — QA-002 lite em `docs/pesquisa/`**: claims tipados [A/B/C/D], `cutoff`, `confidence`, §"Claims rejeitados" obrigatória.
 - **A3 — ADR conversacional em `docs/decisoes/`** para decisões não-triviais.
 - **A4 — Banner "DESCONTINUADO"** em vez de delete.
