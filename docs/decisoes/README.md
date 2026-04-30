@@ -41,3 +41,9 @@ Cada um vira arquivo `.md` em sessão futura. Status atual: tarefa pendente, ver
 3. **`superseded` em vez de delete** — preserva trilha de decisão. Banner "DESCONTINUADO" no topo apontando para ADR substituta.
 4. **Toda decisão de "deferir" alguma coisa** vai pra `ADR-007 §Deferido` com **trigger objetivo** de reativação. Não há deferral silencioso.
 5. **Template canônico** em [`_template-adr.md`](_template-adr.md). Novo ADR copia o template e preenche.
+6. **Antes de criar novo `.md` em qualquer parte do projeto**, conferir [`_classes-de-doc.md`](_classes-de-doc.md) — catálogo das classes válidas. Nova classe entra via PR explícito; nunca silenciosamente.
+
+## Documentos meta deste diretório
+
+- [`_template-adr.md`](_template-adr.md) — template canônico de ADR conversacional
+- [`_classes-de-doc.md`](_classes-de-doc.md) — catálogo de classes de doc do projeto (vira seed dos JSON Schemas quando D1 do ADR-007 disparar)
