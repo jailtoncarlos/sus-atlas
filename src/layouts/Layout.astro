@@ -1,0 +1,150 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Atlas visual interativo do Sistema Único de Saúde brasileiro — visualizações didáticas sobre o SUS" } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content={description} />
+  <meta name="author" content="Jailton Paiva" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href={`${baseUrl}/favicon.svg`} />
+  <title>{title} — SUS Atlas</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href={baseUrl} class="brand">
+        <span class="brand-icon">🩺</span>
+        <span class="brand-text">SUS Atlas</span>
+      </a>
+      <nav>
+        <a href={baseUrl}>Início</a>
+        <a href={`${baseUrl}/teia`}>Teia</a>
+        <a href={`${baseUrl}/dimensoes`}>Dimensões</a>
+        <a href={`${baseUrl}/financiamento`}>Financiamento</a>
+        <a href="https://github.com/jailtoncarlos/sus-atlas" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SUS Atlas</strong> · Atlas visual interativo do Sistema Único de Saúde
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/jailtoncarlos/sus-atlas">GitHub</a>
+        <a href={`${baseUrl}/sobre`}>Sobre</a>
+        <span>Código MIT · Conteúdo CC BY-SA 4.0</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+
+<style>
+  .site-header {
+    background: var(--color-panel);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: saturate(180%) blur(8px);
+  }
+
+  .header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-text);
+    font-weight: 500;
+    font-size: 17px;
+    text-decoration: none;
+  }
+
+  .brand-icon {
+    font-size: 24px;
+  }
+
+  nav {
+    display: flex;
+    gap: 22px;
+  }
+
+  nav a {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  nav a:hover {
+    color: var(--color-accent);
+  }
+
+  main {
+    min-height: calc(100vh - 200px);
+  }
+
+  .site-footer {
+    background: var(--color-panel);
+    border-top: 1px solid var(--color-border);
+    padding: 32px 0;
+    margin-top: 80px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .header-inner, .footer-inner {
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    nav {
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+</style>

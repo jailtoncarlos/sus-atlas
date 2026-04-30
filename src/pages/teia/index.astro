@@ -1,0 +1,588 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+// Importar os CSVs como string em build-time
+import nosCSV from '../../data/teia/nos.csv?raw';
+import arestasCSV from '../../data/teia/arestas.csv?raw';
+---
+
+<Layout title="Teia de Cuidado Interligado">
+  <div class="page-header container">
+    <a href={import.meta.env.BASE_URL} class="back-link">← Voltar ao índice</a>
+    <h1>🕸️ Teia de Cuidado Interligado</h1>
+    <p class="lead">
+      Grafo policêntrico navegável da Rede de Atenção à Saúde (RAS). 35 pontos de atenção,
+      73+ conexões, 4 dimensões filtráveis. Clique em qualquer nó para ver detalhes
+      e sua rede de conexões; use os filtros laterais para navegar pelas dimensões.
+    </p>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <input type="text" class="search" id="search" placeholder="Buscar nó (ex: CAPS, hospital)..." />
+
+      <h2>Dimensão temática <span class="toggle-all" data-group="dim">todas</span></h2>
+      <div class="filter-group" id="filtros-dim"></div>
+
+      <h2>Nível de atenção <span class="toggle-all" data-group="nivel">todos</span></h2>
+      <div class="filter-group" id="filtros-nivel"></div>
+
+      <h2>Etapa da jornada <span class="toggle-all" data-group="etapa">todas</span></h2>
+      <div class="filter-group" id="filtros-etapa"></div>
+
+      <h2>Tipo de fluxo <span class="toggle-all" data-group="fluxo">todos</span></h2>
+      <div class="filter-group" id="filtros-fluxo"></div>
+
+      <h2>Legenda — cores por dimensão</h2>
+      <div id="legenda"></div>
+    </aside>
+
+    <div class="canvas-wrap">
+      <select class="layout-select" id="layout-select" aria-label="Layout do grafo">
+        <option value="cose">Layout: força (cose)</option>
+        <option value="concentric">Layout: concêntrico (centralidade)</option>
+        <option value="breadthfirst">Layout: hierárquico (BFS)</option>
+        <option value="circle">Layout: circular</option>
+        <option value="grid">Layout: grade</option>
+      </select>
+      <div class="controls">
+        <button id="zoom-in" aria-label="Aumentar zoom">+</button>
+        <button id="zoom-out" aria-label="Diminuir zoom">−</button>
+        <button id="fit">⤢ Fit</button>
+        <button id="reset">↺ Reset</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div id="cy"></div>
+    </div>
+
+    <aside class="detail-panel">
+      <h2>Detalhes do nó</h2>
+      <div id="detail">
+        <div class="detail-empty">
+          Clique em um nó do grafo para ver seus atributos e conexões.
+        </div>
+      </div>
+    </aside>
+  </div>
+</Layout>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.0/cytoscape.min.js" is:inline></script>
+
+<script define:vars={{ nosCSV, arestasCSV }}>
+// Parser CSV simples e robusto
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], n = text[i+1];
+    if (inQuotes) {
+      if (c === '"' && n === '"') { field += '"'; i++; }
+      else if (c === '"') { inQuotes = false; }
+      else { field += c; }
+    } else {
+      if (c === '"') { inQuotes = true; }
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c === '\r') { /* skip */ }
+      else { field += c; }
+    }
+  }
+  if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+  const header = rows.shift();
+  return rows.filter(r => r.length === header.length).map(r => {
+    const obj = {};
+    header.forEach((h, i) => obj[h] = r[i]);
+    return obj;
+  });
+}
+
+const nos = parseCSV(nosCSV);
+const arestas = parseCSV(arestasCSV);
+
+const PALETA = {
+  transversal: '#888780',
+  RAPS: '#7f77dd',
+  RUE: '#d85a30',
+  Cegonha: '#d4537e',
+  cronica: '#ef9f27',
+  bucal: '#1d9e75',
+  oncologica: '#a32d2d',
+  renal: '#534ab7',
+  deficiencia: '#378add',
+  vigilancia: '#854f0b',
+  trabalhador: '#27500a',
+  assistencia_farm: '#0f6e56',
+  gestao: '#5f5e5a'
+};
+
+const elements = [];
+nos.forEach(n => {
+  elements.push({
+    data: {
+      id: n.id,
+      label: n.rotulo,
+      tipo_servico: n.tipo_servico,
+      nivel_atencao: n.nivel_atencao,
+      dimensao_tematica: n.dimensao_tematica,
+      dimensao_territorial: n.dimensao_territorial,
+      criterio_acesso: n.criterio_acesso_renases,
+      procedimentos: n.procedimentos_renases,
+      descricao: n.descricao,
+      cor: PALETA[n.dimensao_tematica] || '#888780'
+    }
+  });
+});
+arestas.forEach((a, i) => {
+  elements.push({
+    data: {
+      id: `e${i}`,
+      source: a.origem,
+      target: a.destino,
+      tipo_fluxo: a.tipo_fluxo,
+      direcao: a.direcao,
+      etapa_jornada: a.etapa_jornada,
+      instrumento: a.instrumento,
+      descricao: a.descricao
+    }
+  });
+});
+
+const cy = cytoscape({
+  container: document.getElementById('cy'),
+  elements: elements,
+  style: [
+    {
+      selector: 'node',
+      style: {
+        'background-color': 'data(cor)',
+        'label': 'data(label)',
+        'font-size': '11px',
+        'font-family': '-apple-system, BlinkMacSystemFont, sans-serif',
+        'color': '#2c2c2a',
+        'text-valign': 'bottom',
+        'text-halign': 'center',
+        'text-margin-y': 4,
+        'text-wrap': 'wrap',
+        'text-max-width': '110px',
+        'width': 'mapData(criterio_acesso, 1, 6, 30, 50)',
+        'height': 'mapData(criterio_acesso, 1, 6, 30, 50)',
+        'border-width': 1,
+        'border-color': '#ffffff',
+        'border-opacity': 0.7
+      }
+    },
+    { selector: 'node:selected', style: { 'border-width': 3, 'border-color': '#185fa5' }},
+    { selector: 'node.highlighted', style: { 'border-width': 2, 'border-color': '#d85a30' }},
+    { selector: 'node.faded', style: { 'opacity': 0.15 }},
+    {
+      selector: 'edge',
+      style: {
+        'width': 1.5, 'line-color': '#bdbcb4', 'target-arrow-color': '#bdbcb4',
+        'target-arrow-shape': 'triangle', 'curve-style': 'bezier',
+        'opacity': 0.6, 'arrow-scale': 0.9
+      }
+    },
+    { selector: 'edge[tipo_fluxo = "contrarreferencia"]', style: {
+        'line-color': '#1d9e75', 'target-arrow-color': '#1d9e75', 'line-style': 'dashed' }},
+    { selector: 'edge[tipo_fluxo = "matriciamento"]', style: {
+        'line-color': '#7f77dd', 'target-arrow-color': '#7f77dd',
+        'source-arrow-shape': 'triangle', 'source-arrow-color': '#7f77dd' }},
+    { selector: 'edge[tipo_fluxo = "emergencial"], edge[tipo_fluxo = "transporte"]', style: {
+        'line-color': '#d85a30', 'target-arrow-color': '#d85a30', 'width': 2 }},
+    { selector: 'edge[tipo_fluxo = "regulacao"]', style: {
+        'line-color': '#ef9f27', 'target-arrow-color': '#ef9f27', 'line-style': 'dotted' }},
+    { selector: 'edge.highlighted', style: { 'width': 3, 'opacity': 1, 'z-index': 100 }},
+    { selector: 'edge.faded', style: { 'opacity': 0.05 }}
+  ],
+  layout: { name: 'cose', animate: true, fit: true, padding: 40, nodeRepulsion: 8000, idealEdgeLength: 110 },
+  wheelSensitivity: 0.2,
+  minZoom: 0.2,
+  maxZoom: 4
+});
+
+function valoresUnicos(arr, campo) {
+  return [...new Set(arr.map(x => x[campo]))].sort();
+}
+
+const dimsUnicas = valoresUnicos(nos, 'dimensao_tematica');
+const niveisUnicos = valoresUnicos(nos, 'nivel_atencao');
+const etapasUnicas = valoresUnicos(arestas, 'etapa_jornada');
+const fluxosUnicos = valoresUnicos(arestas, 'tipo_fluxo');
+
+function criarFiltro(container, valores, grupo, mostrarCor=false) {
+  valores.forEach(v => {
+    const id = `f-${grupo}-${v}`;
+    const div = document.createElement('label');
+    div.className = 'filter-item';
+    const cor = mostrarCor ? `<span class="legend-dot" style="background:${PALETA[v]||'#888'}"></span>` : '';
+    div.innerHTML = `<input type="checkbox" id="${id}" data-grupo="${grupo}" data-valor="${v}" checked>${cor}${v}`;
+    container.appendChild(div);
+  });
+}
+
+criarFiltro(document.getElementById('filtros-dim'), dimsUnicas, 'dim', true);
+criarFiltro(document.getElementById('filtros-nivel'), niveisUnicos, 'nivel');
+criarFiltro(document.getElementById('filtros-etapa'), etapasUnicas, 'etapa');
+criarFiltro(document.getElementById('filtros-fluxo'), fluxosUnicos, 'fluxo');
+
+const legendaEl = document.getElementById('legenda');
+dimsUnicas.forEach(d => {
+  const div = document.createElement('div');
+  div.style.cssText = 'font-size:12px;padding:2px 0;';
+  div.innerHTML = `<span class="legend-dot" style="background:${PALETA[d]||'#888'}"></span>${d}`;
+  legendaEl.appendChild(div);
+});
+
+function aplicarFiltros() {
+  const dimsAtivas = new Set([...document.querySelectorAll('input[data-grupo="dim"]:checked')].map(x => x.dataset.valor));
+  const niveisAtivos = new Set([...document.querySelectorAll('input[data-grupo="nivel"]:checked')].map(x => x.dataset.valor));
+  const etapasAtivas = new Set([...document.querySelectorAll('input[data-grupo="etapa"]:checked')].map(x => x.dataset.valor));
+  const fluxosAtivos = new Set([...document.querySelectorAll('input[data-grupo="fluxo"]:checked')].map(x => x.dataset.valor));
+
+  let nVisiveis = 0, eVisiveis = 0;
+  cy.nodes().forEach(n => {
+    const visivel = dimsAtivas.has(n.data('dimensao_tematica')) && niveisAtivos.has(n.data('nivel_atencao'));
+    n.style('display', visivel ? 'element' : 'none');
+    if (visivel) nVisiveis++;
+  });
+  cy.edges().forEach(e => {
+    const sv = e.source().style('display') !== 'none';
+    const tv = e.target().style('display') !== 'none';
+    const visivel = sv && tv && etapasAtivas.has(e.data('etapa_jornada')) && fluxosAtivos.has(e.data('tipo_fluxo'));
+    e.style('display', visivel ? 'element' : 'none');
+    if (visivel) eVisiveis++;
+  });
+  document.getElementById('stats').textContent = `${nVisiveis} nós · ${eVisiveis} arestas visíveis`;
+}
+
+document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', aplicarFiltros));
+document.querySelectorAll('.toggle-all').forEach(t => {
+  t.addEventListener('click', () => {
+    const cbs = document.querySelectorAll(`input[data-grupo="${t.dataset.grupo}"]`);
+    const todasMarcadas = [...cbs].every(c => c.checked);
+    cbs.forEach(c => c.checked = !todasMarcadas);
+    aplicarFiltros();
+  });
+});
+
+function descCriterio(c) {
+  const m = {'1':'acesso direto','2':'encaminhamento','3':'regulação prévia','4':'habilitação','5':'protocolo clínico','6':'saúde coletiva'};
+  return m[c] || '?';
+}
+
+function destacarEgoNetwork(node) {
+  cy.elements().removeClass('highlighted faded');
+  const ego = node.closedNeighborhood();
+  cy.elements().difference(ego).addClass('faded');
+  ego.addClass('highlighted');
+}
+
+function mostrarDetalhes(node) {
+  const d = node.data();
+  const cIn = node.incomers('edge'), cOut = node.outgoers('edge');
+  const procs = (d.procedimentos || '').split(';').map(s => s.trim()).filter(Boolean);
+
+  const html = `
+    <h3 style="display:flex;align-items:center;gap:8px;">
+      <span class="legend-dot" style="background:${d.cor};width:12px;height:12px;"></span>${d.label}
+    </h3>
+    <div class="detail-row"><div class="detail-label">Tipo de serviço</div><div class="detail-value">${d.tipo_servico}</div></div>
+    <div class="detail-row"><div class="detail-label">Nível de atenção</div><div class="detail-value"><span class="badge">${d.nivel_atencao}</span></div></div>
+    <div class="detail-row"><div class="detail-label">Dimensão temática</div><div class="detail-value"><span class="badge">${d.dimensao_tematica}</span></div></div>
+    <div class="detail-row"><div class="detail-label">Território</div><div class="detail-value">${d.dimensao_territorial}</div></div>
+    <div class="detail-row"><div class="detail-label">Critério de acesso (RENASES)</div><div class="detail-value">${d.criterio_acesso} — ${descCriterio(d.criterio_acesso)}</div></div>
+    <div class="detail-row"><div class="detail-label">Descrição</div><div class="detail-value">${d.descricao}</div></div>
+    ${procs.length ? `<div class="detail-row"><div class="detail-label">Procedimentos / ações</div><div class="procedimento-list">${procs.map(p=>`• ${p}`).join('<br>')}</div></div>` : ''}
+    <div class="ego-info">Ego-network: ${cIn.length + cOut.length} conexões (${cIn.length} entrada · ${cOut.length} saída)</div>
+    <h2>Conexões</h2>
+    <div class="conn-list">
+      ${cOut.map(e => `<div class="conn-item"><span class="conn-link" data-id="${e.target().id()}">→ ${e.target().data('label')}</span><div class="conn-type">${e.data('tipo_fluxo')} · ${e.data('etapa_jornada')}</div></div>`).join('')}
+      ${cIn.map(e => `<div class="conn-item"><span class="conn-link" data-id="${e.source().id()}">← ${e.source().data('label')}</span><div class="conn-type">${e.data('tipo_fluxo')} · ${e.data('etapa_jornada')}</div></div>`).join('')}
+    </div>`;
+  document.getElementById('detail').innerHTML = html;
+
+  document.querySelectorAll('.conn-link').forEach(el => {
+    el.addEventListener('click', () => {
+      const targetNode = cy.getElementById(el.dataset.id);
+      cy.elements().removeClass('highlighted faded');
+      targetNode.select();
+      destacarEgoNetwork(targetNode);
+      mostrarDetalhes(targetNode);
+      cy.animate({ center: { eles: targetNode }, zoom: 1.5 }, { duration: 400 });
+    });
+  });
+}
+
+cy.on('tap', 'node', (evt) => {
+  destacarEgoNetwork(evt.target);
+  mostrarDetalhes(evt.target);
+});
+cy.on('tap', (evt) => {
+  if (evt.target === cy) {
+    cy.elements().removeClass('highlighted faded');
+    document.getElementById('detail').innerHTML = '<div class="detail-empty">Clique em um nó do grafo para ver seus atributos e conexões.</div>';
+  }
+});
+
+document.getElementById('zoom-in').addEventListener('click', () => cy.zoom(cy.zoom() * 1.3));
+document.getElementById('zoom-out').addEventListener('click', () => cy.zoom(cy.zoom() / 1.3));
+document.getElementById('fit').addEventListener('click', () => cy.fit(null, 40));
+document.getElementById('reset').addEventListener('click', () => {
+  document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = true);
+  aplicarFiltros();
+  cy.elements().removeClass('highlighted faded');
+  cy.fit(null, 40);
+});
+
+document.getElementById('layout-select').addEventListener('change', (e) => {
+  const opts = {
+    cose: { name: 'cose', animate: true, padding: 40, nodeRepulsion: 8000, idealEdgeLength: 110 },
+    concentric: { name: 'concentric', animate: true, padding: 40, concentric: n => n.degree(), levelWidth: () => 2 },
+    breadthfirst: { name: 'breadthfirst', animate: true, padding: 40, directed: true, roots: '#ubs_esf' },
+    circle: { name: 'circle', animate: true, padding: 40 },
+    grid: { name: 'grid', animate: true, padding: 40 }
+  };
+  cy.layout(opts[e.target.value]).run();
+});
+
+document.getElementById('search').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  if (!q) {
+    cy.elements().removeClass('highlighted faded');
+    return;
+  }
+  cy.elements().addClass('faded').removeClass('highlighted');
+  const matches = cy.nodes().filter(n => n.data('label').toLowerCase().includes(q) || n.data('tipo_servico').toLowerCase().includes(q));
+  matches.removeClass('faded').addClass('highlighted');
+  if (matches.length === 1) cy.animate({ center: { eles: matches[0] }, zoom: 1.5 }, { duration: 400 });
+});
+
+aplicarFiltros();
+cy.fit(null, 40);
+</script>
+
+<style>
+  .page-header {
+    padding: 32px 24px 16px;
+  }
+
+  .back-link {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+
+  .page-header h1 {
+    font-size: 28px;
+    margin: 0 0 8px;
+  }
+
+  .lead {
+    color: var(--color-text-muted);
+    max-width: 720px;
+    margin: 0;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr 320px;
+    height: calc(100vh - 220px);
+    min-height: 600px;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    margin-top: 24px;
+  }
+
+  .sidebar, .detail-panel {
+    background: var(--color-panel);
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .sidebar { border-right: 1px solid var(--color-border); }
+  .detail-panel { border-left: 1px solid var(--color-border); }
+
+  .canvas-wrap {
+    position: relative;
+    background: var(--color-bg);
+  }
+
+  #cy { width: 100%; height: 100%; }
+
+  .sidebar h2, .detail-panel h2 {
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-muted);
+    margin: 18px 0 8px;
+  }
+
+  .sidebar h2:first-of-type { margin-top: 0; }
+
+  .filter-item {
+    display: flex;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .filter-item input[type="checkbox"] {
+    margin-right: 8px;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .controls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--color-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    gap: 4px;
+    z-index: 10;
+  }
+
+  .controls button {
+    background: none;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    color: var(--color-text);
+    font-size: 13px;
+  }
+
+  .controls button:hover { background: var(--color-accent-soft); }
+
+  .layout-select {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--color-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--color-text);
+    z-index: 10;
+    box-shadow: var(--shadow-md);
+  }
+
+  .stats {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: var(--color-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    box-shadow: var(--shadow-md);
+  }
+
+  .search {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .toggle-all {
+    font-size: 11px;
+    color: var(--color-accent);
+    cursor: pointer;
+    margin-left: 6px;
+  }
+
+  .detail-empty {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    padding: 20px 0;
+    text-align: center;
+  }
+
+  .detail-row {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  .detail-label {
+    color: var(--color-text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .detail-value { color: var(--color-text); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+
+  .procedimento-list {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    padding-left: 8px;
+    border-left: 2px solid var(--color-border);
+    margin-top: 4px;
+  }
+
+  .ego-info {
+    margin-top: 12px;
+    padding: 10px;
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    color: var(--color-accent);
+  }
+
+  .conn-list { font-size: 12px; margin-top: 8px; }
+  .conn-item { padding: 4px 0; border-bottom: 1px solid var(--color-border); }
+  .conn-link { color: var(--color-accent); cursor: pointer; }
+  .conn-link:hover { text-decoration: underline; }
+  .conn-type {
+    font-size: 10px;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1024px) {
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr auto;
+      height: auto;
+    }
+    .sidebar, .detail-panel {
+      max-height: 300px;
+      border: none;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .canvas-wrap { height: 500px; }
+  }
+</style>

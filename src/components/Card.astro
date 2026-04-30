@@ -1,0 +1,116 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  icon?: string;
+  status?: 'pronto' | 'wip' | 'planejado';
+  tags?: string[];
+}
+
+const { title, description, href, icon = '📊', status = 'pronto', tags = [] } = Astro.props;
+
+const statusLabels = {
+  pronto: { label: 'Pronto', color: 'var(--color-success)' },
+  wip: { label: 'Em construção', color: 'var(--color-warning)' },
+  planejado: { label: 'Planejado', color: 'var(--color-text-subtle)' },
+};
+
+const isExternal = href.startsWith('http');
+---
+
+<a href={href} class={`card ${status === 'planejado' ? 'card-disabled' : ''}`} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener' : undefined}>
+  <div class="card-header">
+    <span class="card-icon">{icon}</span>
+    <span class="card-status" style={`color: ${statusLabels[status].color}; border-color: ${statusLabels[status].color};`}>
+      {statusLabels[status].label}
+    </span>
+  </div>
+  <h3 class="card-title">{title}</h3>
+  <p class="card-desc">{description}</p>
+  {tags.length > 0 && (
+    <div class="card-tags">
+      {tags.map(tag => <span class="card-tag">{tag}</span>)}
+    </div>
+  )}
+</a>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    background: var(--color-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: var(--color-text);
+    transition: all 0.15s ease;
+    height: 100%;
+  }
+
+  .card:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+
+  .card-disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 4px;
+  }
+
+  .card-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .card-status {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 12px;
+    border: 1px solid;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .card-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .card-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    border-radius: 12px;
+  }
+</style>

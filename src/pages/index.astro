@@ -1,0 +1,420 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/Card.astro';
+
+const baseUrl = import.meta.env.BASE_URL;
+
+interface Visualizacao {
+  title: string;
+  description: string;
+  href: string;
+  icon: string;
+  status: 'pronto' | 'wip' | 'planejado';
+  tags?: string[];
+}
+
+interface Categoria {
+  titulo: string;
+  descricao: string;
+  visualizacoes: Visualizacao[];
+}
+
+const categorias: Categoria[] = [
+  {
+    titulo: '🌐 Estrutura da Rede',
+    descricao: 'Como o SUS se organiza em pontos de atenção interligados',
+    visualizacoes: [
+      {
+        title: 'Teia de Cuidado Interligado',
+        description: 'Grafo policêntrico navegável da Rede de Atenção à Saúde, com 35+ pontos e filtros por dimensão.',
+        href: `${baseUrl}/teia`,
+        icon: '🕸️',
+        status: 'pronto',
+        tags: ['grafo', 'cytoscape', 'interativo'],
+      },
+      {
+        title: 'As 5 Dimensões da RAS',
+        description: 'Funcional, territorial, temática, integração e governança — as cinco lentes de análise da rede.',
+        href: `${baseUrl}/dimensoes`,
+        icon: '📐',
+        status: 'wip',
+        tags: ['conceitual', 'infográfico'],
+      },
+      {
+        title: 'Pirâmide vs Rede Poliárquica',
+        description: 'Comparação visual entre o modelo hierárquico tradicional e o modelo policêntrico atual.',
+        href: '#',
+        icon: '🔀',
+        status: 'planejado',
+      },
+    ],
+  },
+  {
+    titulo: '💰 Financiamento',
+    descricao: 'Como o dinheiro do SUS é arrecadado, distribuído e fiscalizado',
+    visualizacoes: [
+      {
+        title: 'Fluxo do Financiamento',
+        description: 'Diagrama Sankey mostrando origem dos recursos e destino até o ponto de atenção.',
+        href: '#',
+        icon: '💸',
+        status: 'planejado',
+        tags: ['sankey', 'quantitativo'],
+      },
+      {
+        title: 'Vinculação Constitucional',
+        description: 'Os percentuais mínimos: 15% União, 12% Estados, 15% Municípios — origem, exceções, evolução.',
+        href: '#',
+        icon: '📜',
+        status: 'planejado',
+      },
+      {
+        title: 'Blocos de Financiamento',
+        description: 'A simplificação de 6 para 2 blocos pela Portaria 3.992/2017.',
+        href: '#',
+        icon: '🧱',
+        status: 'planejado',
+      },
+    ],
+  },
+  {
+    titulo: '🏛️ Fundamentos do SUS',
+    descricao: 'Marcos legais e princípios constitucionais',
+    visualizacoes: [
+      {
+        title: 'Linha do Tempo da Reforma Sanitária',
+        description: 'De 1923 (Lei Eloy Chaves) à atualidade — marcos da construção do SUS.',
+        href: '#',
+        icon: '📅',
+        status: 'planejado',
+        tags: ['timeline'],
+      },
+      {
+        title: 'Mapa dos Marcos Legais',
+        description: 'CF/88, Lei 8.080, Lei 8.142, Decreto 7.508 — como se relacionam e o que cada um regula.',
+        href: '#',
+        icon: '⚖️',
+        status: 'planejado',
+      },
+      {
+        title: 'Princípios e Diretrizes',
+        description: 'Universalidade, integralidade, equidade, descentralização, participação social — mapa conceitual.',
+        href: '#',
+        icon: '🎯',
+        status: 'planejado',
+      },
+    ],
+  },
+  {
+    titulo: '🤝 Governança',
+    descricao: 'Quem decide o que no SUS',
+    visualizacoes: [
+      {
+        title: 'Pacto Tripartite',
+        description: 'Articulação entre União, Estados e Municípios — competências e responsabilidades.',
+        href: '#',
+        icon: '🤝',
+        status: 'planejado',
+      },
+      {
+        title: 'Instâncias Colegiadas',
+        description: 'CIT, CIB, CIR, Conselhos de Saúde — onde se pactua e se delibera.',
+        href: '#',
+        icon: '👥',
+        status: 'planejado',
+      },
+      {
+        title: 'Instrumentos de Gestão',
+        description: 'PPA, LDO, LOA, Plano de Saúde, COAP — articulação entre planejamento e execução.',
+        href: '#',
+        icon: '📋',
+        status: 'planejado',
+      },
+    ],
+  },
+  {
+    titulo: '🗺️ Regionalização',
+    descricao: 'Como o território é organizado para o cuidado',
+    visualizacoes: [
+      {
+        title: 'Territórios Sanitários Aninhados',
+        description: 'Município, microrregião, região de saúde, macrorregião — escalas de planejamento.',
+        href: '#',
+        icon: '🏘️',
+        status: 'planejado',
+      },
+      {
+        title: 'Mapa da Saúde e PDR',
+        description: 'Instrumentos de organização regional do SUS após o Decreto 7.508/2011.',
+        href: '#',
+        icon: '🗺️',
+        status: 'planejado',
+      },
+    ],
+  },
+  {
+    titulo: '🚶 Jornadas do Paciente',
+    descricao: 'Trajetórias completas através da rede para condições específicas',
+    visualizacoes: [
+      {
+        title: 'Rede Cegonha — Risco Habitual',
+        description: 'Pré-natal, parto, puerpério e primeira infância — o caminho típico da gestante no SUS.',
+        href: '#',
+        icon: '🤰',
+        status: 'planejado',
+        tags: ['jornada'],
+      },
+      {
+        title: 'AVC Agudo',
+        description: 'Da urgência pré-hospitalar à reabilitação — tempo é cérebro.',
+        href: '#',
+        icon: '🧠',
+        status: 'planejado',
+        tags: ['jornada'],
+      },
+      {
+        title: 'Câncer de Mama',
+        description: 'Rastreio, diagnóstico, tratamento ativo e seguimento ou paliativo.',
+        href: '#',
+        icon: '🎗️',
+        status: 'planejado',
+        tags: ['jornada'],
+      },
+      {
+        title: 'Saúde Mental com Crise',
+        description: 'Da APS ao CAPS III, com retaguarda e reinserção.',
+        href: '#',
+        icon: '💭',
+        status: 'planejado',
+        tags: ['jornada'],
+      },
+      {
+        title: 'Doença Renal Crônica',
+        description: 'Da descoberta na APS à diálise e eventual transplante.',
+        href: '#',
+        icon: '🩸',
+        status: 'planejado',
+        tags: ['jornada'],
+      },
+    ],
+  },
+  {
+    titulo: '🔄 Padrões de Fluxo',
+    descricao: 'Trechos recorrentes de cuidado que se repetem em várias jornadas',
+    visualizacoes: [
+      {
+        title: 'Encaminhamento Especializado',
+        description: 'APS → especializada → APS, com regulação no meio. Padrão presente em quase todas as jornadas crônicas.',
+        href: '#',
+        icon: '🔁',
+        status: 'planejado',
+        tags: ['padrão'],
+      },
+      {
+        title: 'Urgência Pré-Hospitalar',
+        description: 'SAMU → estabilização → porta hospitalar. Início de toda jornada de urgência aguda.',
+        href: '#',
+        icon: '🚑',
+        status: 'planejado',
+        tags: ['padrão'],
+      },
+      {
+        title: 'Cuidado Crônico Compartilhado',
+        description: 'APS e especializada em paralelo, sem fim definido. Hipertensão, diabetes, DRC, etc.',
+        href: '#',
+        icon: '♾️',
+        status: 'planejado',
+        tags: ['padrão'],
+      },
+    ],
+  },
+];
+
+const totalVisualizacoes = categorias.reduce((acc, c) => acc + c.visualizacoes.length, 0);
+const totalProntas = categorias.reduce((acc, c) => acc + c.visualizacoes.filter(v => v.status === 'pronto').length, 0);
+---
+
+<Layout title="Atlas Visual do Sistema Único de Saúde">
+  <section class="hero">
+    <div class="container">
+      <h1>Atlas visual do <span class="accent">Sistema Único de Saúde</span></h1>
+      <p class="hero-lead">
+        Visualizações interativas que transformam a complexidade do SUS em ferramentas
+        navegáveis para estudo, ensino e gestão. Da estrutura legal aos fluxos de cuidado,
+        cada conceito ganha sua representação visual ideal.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num">{totalVisualizacoes}</span>
+          <span class="stat-label">visualizações planejadas</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">{totalProntas}</span>
+          <span class="stat-label">disponíveis agora</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">{categorias.length}</span>
+          <span class="stat-label">categorias temáticas</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    {categorias.map(cat => (
+      <section class="categoria">
+        <div class="categoria-header">
+          <h2>{cat.titulo}</h2>
+          <p class="categoria-desc">{cat.descricao}</p>
+        </div>
+        <div class="grid">
+          {cat.visualizacoes.map(viz => (
+            <Card {...viz} />
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="contribuir">
+      <h2>📬 Quer contribuir?</h2>
+      <p>
+        Este projeto cresce com colaboração. Se você é estudante, professor, profissional de saúde
+        ou desenvolvedor interessado no SUS, há várias formas de ajudar:
+      </p>
+      <ul>
+        <li><strong>Revisão técnica</strong> — apontar imprecisões, sugerir atualizações normativas;</li>
+        <li><strong>Novas visualizações</strong> — sugerir temas ou tipos de diagrama que faltam;</li>
+        <li><strong>Código</strong> — melhorar performance, acessibilidade, novos componentes;</li>
+        <li><strong>Tradução</strong> — abrir o atlas para outros sistemas de saúde latino-americanos.</li>
+      </ul>
+      <p>
+        <a href="https://github.com/jailtoncarlos/sus-atlas/blob/main/CONTRIBUTING.md" class="cta">
+          Ver guia de contribuição →
+        </a>
+      </p>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .hero {
+    background: linear-gradient(180deg, var(--color-accent-soft) 0%, transparent 100%);
+    padding: 60px 0 50px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1.15;
+    max-width: 720px;
+    margin: 0 0 16px;
+  }
+
+  .accent {
+    color: var(--color-accent);
+  }
+
+  .hero-lead {
+    font-size: 17px;
+    color: var(--color-text-muted);
+    max-width: 680px;
+    margin: 0 0 32px;
+    line-height: 1.6;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+  }
+
+  .categoria {
+    margin-bottom: 56px;
+  }
+
+  .categoria-header {
+    margin-bottom: 20px;
+  }
+
+  .categoria-header h2 {
+    margin: 0 0 4px;
+    font-size: 22px;
+  }
+
+  .categoria-desc {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .contribuir {
+    margin: 80px 0 60px;
+    padding: 32px;
+    background: var(--color-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .contribuir h2 {
+    margin-top: 0;
+  }
+
+  .contribuir ul {
+    padding-left: 20px;
+    color: var(--color-text-muted);
+  }
+
+  .contribuir li {
+    margin-bottom: 6px;
+  }
+
+  .cta {
+    display: inline-block;
+    padding: 10px 20px;
+    background: var(--color-accent);
+    color: white !important;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    text-decoration: none !important;
+    margin-top: 8px;
+  }
+
+  .cta:hover {
+    opacity: 0.9;
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 {
+      font-size: 28px;
+    }
+
+    .hero-stats {
+      gap: 24px;
+    }
+  }
+</style>

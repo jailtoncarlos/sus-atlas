@@ -1,0 +1,29 @@
+{
+  "name": "sus-atlas",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Atlas visual interativo do SUS — visualizações didáticas sobre o Sistema Único de Saúde brasileiro",
+  "private": false,
+  "license": "MIT",
+  "author": "Jailton Paiva <jailtoncarlos@gmail.com>",
+  "homepage": "https://github.com/jailtoncarlos/sus-atlas",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jailtoncarlos/sus-atlas.git"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "@astrojs/mdx": "^4.0.0",
+    "cytoscape": "^3.30.0"
+  },
+  "devDependencies": {
+    "@types/cytoscape": "^3.21.0"
+  }
+}

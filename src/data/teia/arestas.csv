@@ -1,0 +1,74 @@
+origem,destino,tipo_fluxo,direcao,instrumento,etapa_jornada,descricao
+ubs_esf,acs,coordenacao,bidirecional,Vínculo de equipe,acolhimento,ACS integra a equipe da UBS e leva informação do território
+acs,ubs_esf,busca_ativa,unidirecional,Cadastro familiar,acolhimento,ACS traz casos identificados no território para a UBS
+ubs_esf,nasf_emulti,matriciamento,bidirecional,Apoio matricial,acompanhamento,NASF dá suporte técnico à equipe da UBS sem ser porta de entrada
+ubs_esf,saude_bucal_aps,coordenacao,bidirecional,Equipe ampliada,acolhimento,Saúde bucal é parte da equipe ampliada da APS
+saude_bucal_aps,ceo,referencia,unidirecional,Encaminhamento regulado,encaminhamento,APS encaminha para média complexidade odontológica
+ceo,saude_bucal_aps,contrarreferencia,unidirecional,Relatório de alta,retorno,CEO devolve paciente à APS após procedimento
+ubs_esf,caps_i,referencia,bidirecional,Encaminhamento direto,encaminhamento,APS aciona CAPS para casos de saúde mental
+ubs_esf,caps_ii,referencia,bidirecional,Encaminhamento direto,encaminhamento,APS aciona CAPS II em municípios médios
+ubs_esf,caps_iii,referencia,bidirecional,Encaminhamento direto,crise,APS aciona CAPS III para casos com necessidade de retaguarda noturna
+ubs_esf,caps_ad,referencia,bidirecional,Encaminhamento direto,encaminhamento,APS encaminha casos de uso de álcool e drogas
+ubs_esf,caps_ij,referencia,bidirecional,Encaminhamento direto,encaminhamento,APS encaminha crianças e adolescentes com transtornos
+caps_iii,unidade_acolhimento,referencia,bidirecional,Pactuação de fluxo,crise,CAPS encaminha para acolhimento residencial transitório
+caps_iii,res_terapeutica,referencia,unidirecional,PTS,reabilitacao,CAPS articula moradia para egressos de longa internação
+caps_i,ubs_esf,contrarreferencia,unidirecional,Plano terapêutico singular,retorno,CAPS retorna paciente estabilizado para acompanhamento na APS
+caps_ii,ubs_esf,contrarreferencia,unidirecional,Plano terapêutico singular,retorno,CAPS retorna paciente estabilizado para acompanhamento na APS
+ubs_esf,samu_192,emergencial,unidirecional,Acionamento 192,urgencia,APS aciona SAMU para urgência domiciliar
+samu_192,sala_estabilizacao,transporte,unidirecional,Regulação SAMU,urgencia,SAMU transporta para sala de estabilização
+samu_192,upa_24h,transporte,unidirecional,Regulação SAMU,urgencia,SAMU transporta para UPA conforme classificação
+samu_192,porta_hosp_urg,transporte,unidirecional,Regulação SAMU,urgencia,SAMU transporta direto para hospital se gravidade exige
+sala_estabilizacao,upa_24h,transferencia,unidirecional,Regulação intra-RUE,urgencia,Estabiliza e transfere para UPA
+sala_estabilizacao,porta_hosp_urg,transferencia,unidirecional,Regulação intra-RUE,urgencia,Casos graves vão direto ao hospital
+upa_24h,porta_hosp_urg,transferencia,unidirecional,Regulação intra-RUE,urgencia,UPA transfere casos que necessitam internação
+upa_24h,ubs_esf,contrarreferencia,unidirecional,Relatório de alta,retorno,UPA devolve paciente estabilizado à APS
+porta_hosp_urg,uti_adulto,transferencia,unidirecional,Regulação de leito,internacao,Acesso a UTI mediante regulação interna
+porta_hosp_urg,hospital_geral,internacao,unidirecional,Vinculação interna,internacao,Internação após estabilização na porta
+ubs_esf,amb_especializado,referencia,unidirecional,Regulação ambulatorial,encaminhamento,APS encaminha para consulta especializada via central
+amb_especializado,ubs_esf,contrarreferencia,unidirecional,Sumário de consulta,retorno,Especialista devolve paciente à APS com plano
+ubs_esf,centro_diag_imagem,solicitacao_exame,unidirecional,Regulação,diagnostico,APS solicita exame de imagem via regulação
+centro_diag_imagem,ubs_esf,resultado,unidirecional,Laudo,diagnostico,Resultado retorna para a APS
+ubs_esf,laboratorio_publico,solicitacao_exame,unidirecional,Pactuação,diagnostico,APS solicita exames laboratoriais
+laboratorio_publico,ubs_esf,resultado,unidirecional,Laudo,diagnostico,Resultado retorna à APS
+amb_especializado,centro_diag_imagem,solicitacao_exame,unidirecional,Regulação,diagnostico,Especialista solicita exame
+amb_especializado,laboratorio_publico,solicitacao_exame,unidirecional,Pactuação,diagnostico,Especialista solicita exames
+amb_especializado,hospital_geral,referencia,unidirecional,Regulação cirúrgica,encaminhamento,Encaminhamento para internação eletiva
+amb_especializado,hospital_especializado,referencia,unidirecional,Regulação alta complexidade,encaminhamento,Encaminhamento para alta complexidade
+ubs_esf,maternidade,referencia,unidirecional,Vinculação Cegonha,parto,Gestante referenciada para parto na maternidade
+maternidade,uti_neonatal,internacao,unidirecional,Vinculação interna,internacao,RN de risco vai para UTI neonatal
+maternidade,ubs_esf,contrarreferencia,unidirecional,Sumário de alta,retorno,Puérpera retorna à APS para puerpério
+uti_neonatal,ubs_esf,contrarreferencia,unidirecional,Plano de cuidado,retorno,"Após alta da UTIN, criança volta à APS"
+hospital_geral,uti_adulto,internacao,bidirecional,Vinculação interna,internacao,Acesso a UTI dentro do hospital geral
+hospital_geral,ubs_esf,contrarreferencia,unidirecional,Sumário de alta,retorno,Alta hospitalar retorna à APS para acompanhamento
+hospital_geral,sad_emad,referencia,unidirecional,Plano de alta,retorno,Alta com necessidade de cuidado domiciliar
+sad_emad,ubs_esf,coordenacao,bidirecional,Equipe compartilhada,acompanhamento,Atenção domiciliar coordena com APS
+hospital_geral,hospital_especializado,transferencia,unidirecional,Regulação alta complexidade,encaminhamento,Casos que demandam alta complexidade
+hospital_especializado,hospital_geral,contrarreferencia,unidirecional,Sumário de tratamento,retorno,"Após tratamento, retorna ao hospital de origem"
+hospital_especializado,ubs_esf,contrarreferencia,unidirecional,Plano de seguimento,retorno,"Após tratamento oncológico, segue na APS"
+hospital_especializado,sad_emad,referencia,unidirecional,Plano de cuidados paliativos,paliativo,Cuidados paliativos no domicílio
+ubs_esf,unidade_dialise,referencia,unidirecional,Protocolo DRC,encaminhamento,Paciente com DRC encaminhado para diálise
+unidade_dialise,ubs_esf,coordenacao,bidirecional,Plano compartilhado,acompanhamento,Diálise mantém vínculo com APS
+ubs_esf,cer,referencia,unidirecional,Encaminhamento RCPD,encaminhamento,Encaminhamento para reabilitação
+cer,ubs_esf,contrarreferencia,unidirecional,Plano de reabilitação,retorno,CER devolve paciente para acompanhamento na APS
+ubs_esf,farmacia_basica,dispensacao,bidirecional,Receita,acompanhamento,APS prescreve e farmácia dispensa
+amb_especializado,farmacia_especializada,dispensacao,unidirecional,PCDT,acompanhamento,Especialista prescreve medicamentos do componente especializado
+hospital_geral,hemocentro,solicitacao,bidirecional,Pactuação,internacao,Hospital solicita hemocomponentes
+hospital_especializado,hemocentro,solicitacao,bidirecional,Pactuação,internacao,Hospital especializado solicita hemocomponentes
+central_regulacao,upa_24h,regulacao,unidirecional,SISREG,urgencia,Central regula transferências
+central_regulacao,porta_hosp_urg,regulacao,unidirecional,SISREG,internacao,Central regula leitos hospitalares
+central_regulacao,uti_adulto,regulacao,unidirecional,Central de leitos,internacao,Central regula vagas de UTI
+central_regulacao,uti_neonatal,regulacao,unidirecional,Central de leitos,internacao,Central regula vagas de UTI neonatal
+central_regulacao,amb_especializado,regulacao,unidirecional,SISREG,encaminhamento,Central regula consultas especializadas
+central_regulacao,centro_diag_imagem,regulacao,unidirecional,SISREG,diagnostico,Central regula exames de imagem
+central_regulacao,hospital_especializado,regulacao,unidirecional,SISREG,encaminhamento,Central regula acesso à alta complexidade
+central_regulacao,samu_192,coordenacao,bidirecional,Central SAMU,urgencia,Articulação entre centrais de regulação
+cieves_visa,ubs_esf,vigilancia,bidirecional,Notificação compulsória,vigilancia,APS notifica e recebe orientações
+cieves_visa,porta_hosp_urg,vigilancia,bidirecional,Notificação compulsória,vigilancia,Hospital notifica eventos de saúde pública
+cieves_visa,laboratorio_publico,vigilancia,bidirecional,Vigilância laboratorial,vigilancia,Laboratório integra rede de vigilância
+cerest,ubs_esf,matriciamento,bidirecional,Apoio matricial RENAST,acompanhamento,CEREST apoia APS na vigilância de agravos do trabalho
+cerest,amb_especializado,referencia,bidirecional,Pactuação RENAST,encaminhamento,Casos de agravos relacionados ao trabalho
+conselho_saude,ubs_esf,controle_social,bidirecional,Plano municipal de saúde,gestao,Conselho fiscaliza e delibera sobre serviços
+ubs_esf,hospital_pequeno_porte,referencia,unidirecional,Pactuação local,internacao,APS encaminha para internação clínica local
+hospital_pequeno_porte,ubs_esf,contrarreferencia,unidirecional,Sumário de alta,retorno,HPP devolve paciente à APS após alta
+hospital_pequeno_porte,hospital_geral,transferencia,unidirecional,Regulação,encaminhamento,HPP transfere casos que precisam de maior complexidade
+upa_24h,hospital_pequeno_porte,transferencia,unidirecional,Regulação intra-RUE,internacao,UPA pode transferir para HPP em municípios menores
