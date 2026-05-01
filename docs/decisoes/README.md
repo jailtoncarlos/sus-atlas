@@ -19,20 +19,13 @@ Decisão não-trivial sem ADR é **conhecimento que evapora**. Próxima sessão 
 
 ### Ativos
 
+- [ADR-001 — Stack: Astro + Cytoscape via CDN + GitHub Pages](adr-001-stack.md)
+- [ADR-002 — Plataforma viva sobre o SUS (3 frentes complementares)](adr-002-plataforma-viva.md)
+- [ADR-003 — Separação rígida: docs/disciplinas/ é fonte; docs/pesquisa/ é síntese](adr-003-disciplinas-vs-pesquisa.md)
+- [ADR-004 — Modal Variante D no atlas (clique = painel · duplo = modal · Cmd+clique = página)](adr-004-modal-variante-d.md)
 - [ADR-005 — PR como fluxo padrão (não commit direto em main)](adr-005-pr-workflow.md)
+- [ADR-006 — RENASES como piso normativo, não teto (camadas vivas)](adr-006-renases-piso.md)
 - [ADR-007 — Adoção parcial dos protocolos do Forje](adr-007-protocolos-forje.md) ← **inventário vivo de adoções + deferrals com triggers**
-
-### Pendentes (decisões já tomadas implicitamente, falta formalizar)
-
-| ID | Título | Origem |
-|---|---|---|
-| ADR-001 | Stack: Astro + Cytoscape via CDN + GitHub Pages | commit inicial `da031c6` |
-| ADR-002 | Plataforma viva sobre o SUS (3 frentes: atlas / cidadão / RAG futuro) | conversa 2026-04-30 |
-| ADR-003 | `docs/disciplinas/` é fonte compilada; `docs/pesquisa/` é síntese | conversa 2026-04-30 |
-| ADR-004 | Modal Variante D no atlas (clique = painel · duplo = modal · Cmd+clique = página) | conversa anterior (compartilhada) |
-| ADR-006 | RENASES como piso normativo, não teto (camadas vivas) | pesquisa web 2026-04-30 |
-
-Cada um vira arquivo `.md` em sessão futura. Status atual: tarefa pendente, ver TaskList.
 
 ## Convenções
 
